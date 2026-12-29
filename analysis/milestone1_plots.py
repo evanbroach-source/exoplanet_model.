@@ -5,9 +5,11 @@ from models.star import generate_mors_star, extract_si_tracks
 # 1. Run ALL stellar evolution calculations first
 mass = 0.5
 rotators = {
+    "Super Fast Rotator (0.5 days)": 0.5,
     "Fast Rotator (1 day)": 1.0,
     "Moderate Rotator (5 days)": 5.0,
-    "Slow Rotator (15 days)": 15.0
+    "Slow Rotator (15 days)": 15.0,
+    "Super Slow Rotator (30 days)": 30.0
 }
 
 tracks_dict = {}
