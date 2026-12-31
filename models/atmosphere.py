@@ -97,7 +97,7 @@ def compute_escape_rates(
         F_xuv, F_fuv, M_dot_wind, v_wind, a_orb
 ):
     """
-    COmputes species specific atmospheric escape rates [kg/s] using a smooth
+    Computes species specific atmospheric escape rates [kg/s] using a smooth
     logistic switch between primary (H/He dominated) and secondary (high mu) stages
     """
     M_total = sum(max(M_atm_dict[sp], 0.0) for sp in SPECIES_MU)
