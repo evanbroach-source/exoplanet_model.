@@ -183,7 +183,7 @@ print(f"5 Gyr Surviving CO2: {results['M_atm_CO2'][-1] / 1.4e21:.2f} Earth Ocean
 ### Key Figures:
 
 
-mdwarf_05_xuv_rotators.png
+figures/01_stellar_evolution/mdwarf_05_xuv_rotators.png
 
 
 
