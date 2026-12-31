@@ -5,7 +5,7 @@
 import mors
 import numpy as np
 import matplotlib.pyplot as plt
-from config.parameters import L_SUN, MYR_TO_SEC, GYR_TO_SEC
+from config.parameters import L_SUN, MYR_TO_SEC, GYR_TO_SEC, FUV_TO_LYA_RATIO, NUV_TO_LBOL_RATIO
 
 def generate_mors_star(mass_msun=0.5, prot_init_days=1.0):
     """
@@ -44,7 +44,8 @@ def extract_si_tracks(star):
         'Lx_W': lx_w,
         'Leuv_W': leuv_w,
         'Llya_W': llya_w,
-        'Lxuv_W': lx_w + leuv_w
+        'Lxuv_W': lx_w + leuv_w,
+        'Lbol_W': star.Tracks['Lbol'] * erg_s_to_watt
     }
 def extract_torque_budget(star):
         """
@@ -115,7 +116,79 @@ if __name__ == "__main__":
             print(f" Internal Balance Error: {tq['max_internal_torque_error_Nm']:.3e} N*m")
             print(f" Initial Prot: {tr['prot_days'][0]:.3f} days")
             print(f" Final Prot: {tr['prot_days'][-1]:.3f} days")
-      
+
+def compute_spectral_bands(tracks):
+     """
+     Splits stellar emission into distinct physical wavelength bands [W]
+     alligned with atmospheric heating and photochemistry:
+     - X-ray (0.1 0 10 nm): Upper atmosphere heating & ionization
+     - EUV (10 - 92 nm): Photoionization & hydrodynamic escape
+     - FUV (92 - 170 nm, explicitly including Ly-alpha): Photochemistry & dissociation
+     - NUV (170 - 320 nm): Lower atmosphere photochemistry
+     - Optical/IR (> 320 nm): Planetary thermal energy balance
+     """
+     lx_w = tracks['Lx_W']
+     leuv_w = tracks['Leuv_W']
+     llya_w = tracks['Llya_W']
+     lbol_w = tracks['Lbol_W']
+
+     # FUV explicitly includes Ly-alpha (ot double counted)
+     lfuv_cont_w = FUV_TO_LYA_RATIO * llya_w
+     lfuv_total_w = llya_w + lfuv_cont_w
+     lnuv_w = NUV_TO_LBOL_RATIO * lbol_w
+     lopt_ir_w = np.maximum(lbol_w - (lx_w + leuv_w + lfuv_total_w + lnuv_w), 0.0)
+
+     return {
+        'Lx_W': lx_w,
+        'Leuv_W': leuv_w,
+        'Llya_W': llya_w,
+        'Lfuv_total_W': lfuv_total_w,
+        'Lnuv_W': lnuv_w,
+        'Lopt_ir_W': lopt_ir_w,
+        'Lxuv_W': lx_w + leuv_w
+     }
+
+def generate_flare_events(
+    t_start_s,
+    t_end_s,
+    flare_rate_per_day=0.5,
+    e_min_j=1e25,
+    e_max_j=1e28,
+    alpha=1.8,
+    duration_s=600.0,
+    seed=42
+):
+     """
+     Pre-generates a sorted list of discrete stochastic flare windows:
+     [(t_start_s, t_end_s, E_flare_J), ...] using a power law flare frequency
+     Distribution (dN/dE ~ E^-alpha). Pre generating events allows solve_ivp
+     to step cleanly across flare boundaries without missing 10-minute spikes
+     """
+     rng = np.random.default_rng(seed)
+     total_days = (t_end_s - t_start_s) / 86400.0
+     n_flares = rng.poisson(flare_rate_per_day * total_days)
+
+     if n_flares == 0:
+          return []
+
+     # Sample start times uniformly across the interval
+     t_starts = np.sort(rng.uniform(t_start_s, max(t_end_s - duration_s, t_start_s), size=n_flares))
+
+     # Inverse transform sampling for power law flare energies (alpha != 1)
+     u = rng.uniform(0.0, 1.0, size=n_flares)
+     one_minus_a = 1.0 - alpha
+     energies = (u * (e_max_j**one_minus_a - e_min_j**one_minus_a) + e_min_j**one_minus_a)**(1.0 / one_minus_a)
+
+     # Remove overlapping flare windows so solver segments never invert
+     events = []
+     last_end = -1.0
+     for ts, ef in zip(t_starts, energies):
+          if ts > last_end:
+               te = ts + duration_s
+               events.append((float(ts), float(te), float(ef)))
+               last_end = te
+     return events
+
 
 
               

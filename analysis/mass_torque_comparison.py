@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from models.star import generate_mors_star, extract_si_tracks, extract_torque_budget
 
-os.makedirs("figures", exist_ok=True)
+os.makedirs("figures/01_stellar_evolution", exist_ok=True)
 
 #Full M-dwarf spectral range (~M6V to M0V; Mors grid minimum is 0.1 M_sun)
 masses = [0.1, 0.15, 0.35, 0.5, 0.6]
@@ -64,7 +64,7 @@ for col, m in enumerate(mdwarf_benchmark):
     ax_tq.legend(fontsize=8.5)
 
 plt.tight_layout()
-plt.savefig("figures/mdwarf_benchmark_torques.png", dpi=300)
+plt.savefig("figures/01_stellar_evolution/mdwarf_benchmark_torques.png", dpi=300)
 
 # ====================================================================
 # Figure 2: M-Dwarf Spectral Boundaries (0.10, 0.35, and 0.60 M_sun)
@@ -108,7 +108,7 @@ for col, m in enumerate(boundary_masses):
         ax_tq.legend(fontsize=8.5)
 
 plt.tight_layout()
-plt.savefig("figures/mdwarf_boundaries_torques.png", dpi=300)
+plt.savefig("figures/01_stellar_evolution/mdwarf_boundaries_torques.png", dpi=300)
 
 print("Saved M-Dwarf figures to figures/mdwarf_benchmark_torques.png and figures/mdwarf_boundaries_torques.png")
 plt.show()

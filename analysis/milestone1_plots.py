@@ -1,6 +1,9 @@
+import os
+
 import numpy as np
 import matplotlib.pyplot as plt
 from models.star import generate_mors_star, extract_si_tracks
+os.makedirs("figures/01_stellar_evolution", exist_ok=True)
 
 # 1. Run ALL stellar evolution calculations first
 mass = 0.5
@@ -69,6 +72,6 @@ axes[1, 1].legend()
 
 # 3. Save and display ONCE at the very end
 plt.tight_layout()
-plt.savefig("milestone1_star_validation.png", dpi=300)
-print("\nSaved complete 4-panel figure to: milestone1_star_validation.png")
+plt.savefig("figures/01_stellar_evolution/mdwarf_05_xuv_rotators.png", dpi=300)
+print("\nSaved complete 4-panel figure to: figures/01_stellar_evolution/mdwarf_05_xuv_rotators.png")
 plt.show()
