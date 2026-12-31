@@ -44,7 +44,7 @@ def compute_equilibrium_atm_species(M_vol_totals, P_partials, M_melt, delta_iw=0
 
     # Equilibrium dissolved mass fractions in silicate melt
     x_h2 = K_SOL_H2 * max(P_partials['H2_He'], 0.0)
-    x_h2o = K_SOL_H2O * np.sqrt(max(P_partials['H2O'], 0.0))
+    x_h2o = K_SOL_H2O * (np.sqrt(max(P_partials['H2O'], 0.0) + 1.0) - 1.0)
     x_co2 = effective_k_co2 * max(P_partials['CO2'], 0.0)
 
     M_atm_eq = {}

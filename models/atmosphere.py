@@ -32,11 +32,11 @@ def compute_partial_pressures(M_atm_dict, M_planet, R_planet):
     return P_total, P_partials
 
 def compute_surface_temperature(T_eq, P_partials, P_ref=1e5):
-    """Grey-gas greenhouse parameterization weighted by H2O, CO2, and H2/He."""
+    """Grey-gas greenhouse parameterization weighted by H2O, CO2, and H2/He. (Softened at P -> 0 for BDF stability)"""
     tau_ir = (
-        1.2 * (P_partials['H2O'] / P_ref)**0.5
-        + 0.8 * (P_partials['CO2'] / P_ref)**0.5
-        + 0.3 * (P_partials['H2_He'] / P_ref)**0.5
+        1.2 * ((max(P_partials['H2O'], 0.0) + 1.0) / P_ref)**0.5
+        + 0.8 * ((max(P_partials['CO2'], 0.0) + 1.0) / P_ref)**0.5
+        + 0.3 * ((max(P_partials['H2_He'], 0.0) + 1.0) / P_ref)**0.5
     )
     return T_eq * (1.0 + 0.75 * tau_ir)**0.25
 
@@ -129,11 +129,11 @@ def compute_escape_rates(
 
     #Diffusion limited H escape from FUV photolysis of H2O
     x_h2o = max(M_atm_dict['H2O'], 0.0) / M_total
-    mdot_diff_h2o = 2.5e3 * x_h2o * (F_fuv / 0.01)
+    mdot_diff_h2o = 4e2 * x_h2o * (F_fuv / 0.01)
 
     # Non-thermal stellar wind ion pickup (unmagnetized rocky super-Earth cross section)
     geom_factor = 0.25 * (R_planet / a_orb)**2
-    mdot_wind_pickup = 0.05 * M_dot_wind * geom_factor
+    mdot_wind_pickup = 2.5 * M_dot_wind * geom_factor
 
     x_co2 = max(M_atm_dict['CO2'], 0.0) / M_total
     loss_h2_sec = w_secondary * mdot_jeans_h2
