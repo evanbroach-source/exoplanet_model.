@@ -102,8 +102,79 @@ Generates 2 figures:
     Bottom Row: Wind Torque vs Internal Core Envelope Torque
 
 ================================================================================================================================
-### Quick start Installation & Usage:
+### Quickstart: Installation & Usage
 
+### 1. Clone & Set Up a Virtual Environment
+```bash
+git clone https://github.com<evanbroach-source>/exoplanet_model.git
+cd exoplanet_model
+
+# Create and activate a virtual environment
+python -m venv .venv
+# On Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# On macOS / Linux:
+source .venv/bin/activate
+```
+
+### 2. Install Dependencies & Stellar Evolution Tracks
+Install the required scientific Python packages (or install this repository directly in editable mode) and download the Spada et al. (2013) stellar evolution tracks required by `fwl-mors`:
+
+```bash
+pip install -r requirements.txt
+# Optional: install as an importable local package once pyproject.toml is added
+pip install -e .
+
+# Download underlying stellar structure tracks for Mors (one-time setup)
+mors download all
+```
+
+### 3. Run Validation & Coupled Simulations
+Run any of the standalone analysis scripts from the root repository directory using Python's `-m` flag:
+
+```bash
+# 1. Stellar rotation, XUV decay, and core-envelope torque benchmarks
+python -m analysis.mass_torque_comparison
+
+# 2. Closed-loop magma ocean crystallization & volatile mass conservation check
+python -m analysis.test_closed_loop
+
+# 3. Single super-Earth 5 Gyr evolution (quiescent vs. stochastic super-flares)
+python -m analysis.test_coupled_planet
+
+# 4. Population synthesis (N = 200 Monte Carlo ensemble & sensitivity ranking)
+python -m analysis.monte_carlo
+```
+
+### 4. Python API Example (Custom Single-Planet Run)
+You can also import `run_coupled_simulation` directly into your own scripts or notebooks:
+
+```python
+from config.parameters import MYR_TO_SEC
+from models.star import generate_flare_events
+from simulation.solver import run_coupled_simulation
+
+# Pre-generate discrete super-flares during the first 500 Myr
+flares = generate_flare_events(
+    t_start_s=1.0 * MYR_TO_SEC,
+    t_end_s=500.0 * MYR_TO_SEC,
+    flare_rate_per_day=5e-9,
+    seed=42
+)
+
+# Evolve a 3 M_earth rocky super-Earth around a 0.5 M_sun M-dwarf to 5 Gyr
+results = run_coupled_simulation(
+    star_mass_msun=0.5,
+    star_prot_days=1.0,
+    planet_mass_mearth=3.0,
+    planet_rcore_rearth=1.35,
+    semi_major_axis_au=0.05,
+    delta_iw=1.0,
+    flare_events=flares
+)
+
+print(f"5 Gyr Surviving H2O: {results['M_atm_H2O'][-1] / 1.4e21:.2f} Earth Oceans")
+print(f"5 Gyr Surviving CO2: {results['M_atm_CO2'][-1] / 1.4e21:.2f} Earth Oceans")
 
 ================================================================================================================================
 
