@@ -1,5 +1,7 @@
 ###
-exoplanet-atmosphere-evolution model
+exoplanet_model.
+Link to limited browser simulator:
+https://exoplanetmodel-jpw49gq77lhpcyiiuvuhx2.streamlit.app
 
 This model was made to look at how stellar activity histories and planetary interior processes interact to determine the long term survival and compositional evolution of secondary atmospheres on rocky super earths orbiting M-dwarfs.
 
