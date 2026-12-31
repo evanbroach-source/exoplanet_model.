@@ -180,7 +180,20 @@ print(f"5 Gyr Surviving CO2: {results['M_atm_CO2'][-1] / 1.4e21:.2f} Earth Ocean
 
 ================================================================================================================================
 
+## How to Cite
+If you use this model, web simulator, or dataset in your research or coursework, please cite this repository (as well as the underlying stellar evolution tracks from Johnstone et al. 2021):
+**Plain Text**
+Evan A. Broach(2027). *Coupled M-Dwarf Stellar Activity and Planetary Interior-Atmosphere Evolution Model (v0.1.0)*. GitHub repository: https://github.com
 
+**BibTeX:**
+'''bibtex
+@software{broach_2027_exoplanet_model.,
+author = {Evan A. Broach},
+title = {Coupled M-Dwarf Stellar Activity and Planetary Interior--Atmosphere Evolution Model},
+year = {2027},
+version = {0.1.0},
+publisher = {GitHub},
+url = {https://github.com}
 
 
 
